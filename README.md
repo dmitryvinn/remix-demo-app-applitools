@@ -1,62 +1,52 @@
-# Remix Demo: Blogging App Tested with Cypress and Applitools 
+# Testing Remix actions with Cypress and Applitools
 
-This blogging app is a basic example of a Remix app using the Remix App Server. It's almost entirely based on the tutorial from the Remix's site, except that this demo has additional routes and tests built with Cypress and Applitools.
+One riddle, three ways to test it. Submit an empty answer, try a wrong one, then enter `egg`. The same form shows what to check on the server, what needs a browser, and what a visual snapshot adds.
 
-## Development
+[Original tutorial](https://dvinnik.dev/articles/2022/remix-app-testing-with-applitools/) · [Form and action](app/routes/demos/actions.tsx) · [Browser tests](cypress/integration/)
 
-From your terminal:
+> This repository preserves the Remix 1 and Cypress 9 APIs from the 2022 tutorial. It is a local teaching example, not a current production starter. Use an isolated development environment and synthetic data. For a new application, see [React Router](https://reactrouter.com/start/framework/installation).
 
-```sh
-npm install
-npm run dev
-```
+## Start with the server tests
 
-This starts your app in development mode, rebuilding assets on file changes.
-
-## Deployment
-
-First, build your app for production:
+Use Node.js 22 and npm. No running app, browser, or Applitools account is needed for this path.
 
 ```sh
-npm run build
-```
-
-Then run the app in production mode:
-
-```sh
-npm start
-```
-
-## Testing Locally
-
-After you start your application, you can begin running the Cypress test suite. 
-
-**Note:** The tests assume the default port is `3000`, meaning your app is running under `localhost:3000`. If that's not the case, update your test with an appropriate URL.
-
-To run all non-Applitools tests, you can simply call:
-
-```sh
+CYPRESS_INSTALL_BINARY=0 npm ci
 npm test
 ```
 
-or if you'd like to see your tests in the [Cypress Studio](https://docs.cypress.io/guides/core-concepts/cypress-studio#Overview), run the following:
+`npm test` builds the app, then [invokes the compiled action](test/actions.test.mjs) with real `Request` bodies. The tests check response status, JSON feedback and the redirect destination.
+
+| Input | Expected result | Where to check |
+| --- | --- | --- |
+| Missing, blank or file | 400 · validation message | Server tests |
+| `toast` | 400 · feedback and focus back on the input | Server + Cypress |
+| `egg`, `Egg`, or ` EGG ` | 302 to `/demos/correct` and a success heading | Server + Cypress |
+| Empty form before and after submit | Layout at desktop and narrow widths | Optional visual test |
+
+## Try it in a browser
 
 ```sh
-npm run cypress-open
+npm run dev
 ```
 
-**Note:** To successfully run Applitools tests, you need to provide `APPLITOOLS_API_KEY` in either your `applitools.config.js` or your cli like `APPLITOOLS_API_KEY="[Your API Key]" npm test`. You can read more about this step in this article [LINK NEW ARTICLE].
+Open [the riddle](http://localhost:3000/demos/actions). In a second terminal, install the Cypress browser binary if you skipped it above, then run the functional tests:
 
+```sh
+npx --no-install cypress install
+npm run test:e2e
+```
 
+`npm run cypress-open` opens the interactive runner. A pending visual spec is expected during a normal run. If your server uses another port, set `CYPRESS_BASE_URL` for the test command instead of editing specs. Older Cypress binaries may not support every current platform.
+
+## Optional visual comparison
+
+With the local app running, supply `APPLITOOLS_API_KEY` to the test process via a secret manager. Do not put a key in source, a browser variable, or a screenshot. The visual run sends page snapshots to Applitools and may use paid credits.
+
+```sh
+npm run test:visual
 ```
-module.exports = {
-  testConcurrency: 1,
-  apiKey: "NOT_SHARING_MY_APPLITOOLS_API_KEY",
-  browser: [
-    // Add browsers with different viewports
-    { width: 800, height: 600, name: "chrome" },
-  ],
-  // set batch name to the configuration
-  batchName: "Remix Demo App",
-};
-```
+
+The [visual spec](cypress/integration/visual.spec.js) captures the initial form and its validation state. Review the first baseline in Eyes. Try changing the error spacing and rerun: the functional assertions may still pass while a visual comparison notices the change. The [viewport settings](applitools.config.js) use Chrome at two sizes.
+
+If the legacy tutorial differs, follow this README: the visual plugin is now opt-in, and the default test command only checks the compiled server action.

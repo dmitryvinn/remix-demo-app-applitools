@@ -1,17 +1,9 @@
 module.exports = {
-  testConcurrency: 1,
-  apiKey: "APPLITOOLS_API_KEY",
-  browser: [
-    // Add browsers with different viewports
-    { width: 800, height: 600, name: "chrome" },
-    { width: 700, height: 500, name: "firefox" },
-    { width: 1600, height: 1200, name: "ie11" },
-    { width: 1024, height: 768, name: "edgechromium" },
-    { width: 800, height: 600, name: "safari" },
-    // Add mobile emulation devices in Portrait mode
-    { deviceName: "iPhone X", screenOrientation: "portrait" },
-    { deviceName: "Pixel 2", screenOrientation: "landscape" },
-  ],
-  // set batch name to the configuration
+  apiKey: process.env.APPLITOOLS_API_KEY,
   batchName: "Remix Demo App",
+  testConcurrency: 1,
+  browser: [
+    { width: 1280, height: 800, name: "chrome" },
+    { width: 390, height: 844, name: "chrome" },
+  ],
 };

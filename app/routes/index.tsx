@@ -49,8 +49,8 @@ export const loader: LoaderFunction = async () => {
 // https://remix.run/api/conventions#meta
 export const meta: MetaFunction = () => {
   return {
-    title: "Remix Starter",
-    description: "Welcome to remix!",
+    title: "Testing Remix actions | Cypress and Applitools",
+    description: "Follow a form submission from validation to redirect, then compare functional and visual tests.",
   };
 };
 
@@ -61,19 +61,17 @@ export default function Index() {
   return (
     <div className="remix__page">
       <main>
-        <h2>Welcome to Remix!</h2>
-        <p>We're stoked that you're here. 🥳</p>
+        <h2>One form, three ways to test it</h2>
         <p>
-          Feel free to take a look around the code to see how Remix does things,
-          it might be a bit different than what you’re used to. When you're
-          ready to dive deeper, we've got plenty of resources to get you
-          up-and-running quickly.
+          <Link to="/demos/actions">Try the riddle</Link>. Submit a blank answer,
+          try a wrong one, then enter <code>egg</code>. Watch the error message,
+          keyboard focus, and address bar as you go.
         </p>
-        <p>
-          Check out all the demos in this starter, and then just delete the{" "}
-          <code>app/routes/demos</code> and <code>app/styles/demos</code>{" "}
-          folders when you're ready to turn this into your next project.
-        </p>
+        <ol>
+          <li>Run <code>npm test</code> to check the server responses.</li>
+          <li>Run <code>npm run test:e2e</code> to replay the interaction in Cypress.</li>
+          <li>Optionally, use Applitools to compare the layout before and after an error.</li>
+        </ol>
       </main>
       <aside>
         <h2>Demos In This App</h2>

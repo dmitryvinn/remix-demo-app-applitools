@@ -1,44 +1,20 @@
-describe("Actions page form", () => {
-  it("Posts wrong answer to the form", () => {
-    // Arrange
-    cy.visit("http://localhost:3000/demos/actions");
+describe("Answer the riddle", () => {
+  beforeEach(() => cy.visit("/demos/actions"));
 
-    // Act
-    cy.get(".remix__form input").type("wrong answer");
-    cy.get(".remix__form button").click();
-
-    // Assert
-    cy.get(".remix__form").contains("Sorry, wrong answer is not right.");
+  it("keeps an empty submission on the form with an accessible error", () => {
+    cy.contains("button", "Answer!").click();
+    cy.get('[role="alert"]').should("contain.text", "Enter an answer");
+    cy.get('[name="answer"]').should("have.attr", "aria-invalid", "true");
+    cy.location("pathname").should("eq", "/demos/actions");
   });
 
-  it("Posts correct answer to the form", () => {
-    // Arrange
-    cy.visit("http://localhost:3000/demos/actions");
-
-    // Act
-    cy.get(".remix__form input").type("egg");
-    cy.get(".remix__form button").click();
-
-    // Assert
-    cy.url().should("include", "/correct");
-    cy.get(".remix-app__main-content").contains("You got it right!");
-  });
-
-  it("Visually confirms action form renders", () => {
-    // Arrange
-    cy.visit("http://localhost:3000/demos/actions");
-
-    // Act
-    cy.eyesOpen({
-      appName: "Remix Demo App",
-      testName: "Validate Action Form",
-    });
-
-    // Assert
-    cy.eyesCheckWindow("Action Page");
-
-    // Cleanup
-    cy.eyesClose();
-    cy.reload();
+  it("lets the reader correct a rejected answer without reloading", () => {
+    cy.get('[name="answer"]').type("wrong answer");
+    cy.contains("button", "Answer!").click();
+    cy.get('[role="alert"]').should("contain.text", "Sorry, wrong answer is not right.");
+    cy.get('[name="answer"]').should("have.focus").clear().type("Egg");
+    cy.contains("button", "Answer!").click();
+    cy.location("pathname").should("eq", "/demos/correct");
+    cy.contains("h1", "You got it right!").should("be.visible");
   });
 });
