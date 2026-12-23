@@ -11,17 +11,18 @@ export function meta() {
 // - https://remix.run/guides/data-updates
 export const action: ActionFunction = async ({ request }) => {
   const formData = await request.formData();
-  const answer = formData.get("answer");
+  const value = formData.get("answer");
+  const answer = typeof value === "string" ? value.trim() : "";
 
   // Typical action workflows start with validating the form data that just came
   // over the network. Clientside validation is fine, but you definitely need it
   // server side.  If there's a problem, return the data and the component can
   // render it.
-  if (!answer || typeof answer !== "string") {
-    return json("Come on, at least try!", { status: 400 });
+  if (!answer) {
+    return json("Enter an answer before submitting.", { status: 400 });
   }
 
-  if (answer !== "egg") {
+  if (answer.toLowerCase() !== "egg") {
     return json(`Sorry, ${answer} is not right.`, { status: 400 });
   }
 
@@ -42,6 +43,7 @@ export default function ActionsDemo() {
   // JavaScript in your browser and see what happens.
   useEffect(() => {
     if (actionMessage && answerRef.current) {
+      answerRef.current.focus();
       answerRef.current.select();
     }
   }, [actionMessage]);
@@ -62,13 +64,19 @@ export default function ActionsDemo() {
           </p>
           <label>
             <div>Answer:</div>
-            <input ref={answerRef} name="answer" type="text" />
+            <input
+              ref={answerRef}
+              name="answer"
+              type="text"
+              aria-invalid={Boolean(actionMessage)}
+              aria-describedby={actionMessage ? "answer-error" : undefined}
+            />
           </label>
           <div>
             <button>Answer!</button>
           </div>
           {actionMessage ? (
-            <p>
+            <p id="answer-error" role="alert">
               <b>{actionMessage}</b>
             </p>
           ) : null}
